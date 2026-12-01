@@ -1,9 +1,17 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+import json
+import os
+from datetime import datetime
 
-# 1. Cargar datos
+# 1. Cargar datos del paciente (JSON) y del MAPA (CSV)
+with open('paciente.json', 'r', encoding='utf-8') as f:
+    paciente = json.load(f)
+
 df = pd.read_csv('datos_mapa_24hs.csv')
+
+# ... etc
 
 # 2. Segmentación correcta de períodos
 dia = df[df['Periodo'].str.contains('Mañana|Tarde')]
