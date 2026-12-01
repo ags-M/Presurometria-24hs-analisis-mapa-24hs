@@ -51,6 +51,9 @@ informes/informe_MariaGomez_20261201.txt
 informes/grafico_MariaGomez_20261201.png
 
 📋 Paso: Crear paciente.json (plantilla)
+📋 **Paso: Crear paciente.json (plantilla)**
+
+```json
 {
   "paciente": {
     "nombre": "Juan",
