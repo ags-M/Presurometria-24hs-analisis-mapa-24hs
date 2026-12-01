@@ -111,7 +111,7 @@ Los archivos se crean automáticamente en `informes/`, por ejemplo:
 `informe_MariaGomez_20261201.txt`, `grafico_MariaGomez_20261201.png`,
 `paciente_MariaGomez_20261201.json` y `mediciones_MariaGomez_20261201.csv`.
 
-📋 **Paso: Crear paciente.json (plantilla)**
+📋 **Paso automatico: Crear paciente.json (plantilla)**
 
 ```json
 {
