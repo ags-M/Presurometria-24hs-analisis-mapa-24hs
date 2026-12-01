@@ -1,0 +1,29 @@
+# 🩺 Análisis de MAPA 24hs y Correlación con Glucemia
+
+## 📋 Contexto Clínico
+Paciente de 50 años con **DBT tipo 2 sin tratamiento**. Se realiza Monitoreo Ambulatorio de Presión Arterial (MAPA) por telemetría.
+
+## 🎯 Objetivo del Análisis
+Identificar patrones de variabilidad de la presión arterial y su correlación temporal con picos de glucemia, utilizando estadística robusta (medianas) y cálculo de carga hipertensiva.
+
+## 📊 Metodología de Datos
+- **Total de registros:** 48 tomas de presión arterial (cada 30 minutos).
+- **Segmentación:** 3 grupos de 8 horas (16 tomas c/u):
+  - Mañana (06:00-13:30)
+  - Tarde (14:00-21:30)
+  - Noche (22:00-05:30)
+- **Eventos clínicos:** Automedición de glucemia a las 06:00 y 18:00 hs.
+
+## 🔬 Hallazgos del Script
+1. ✅ Simulación fisiológica realista (pico matutino y descenso nocturno/dipping).
+2. ✅ Identificación automática de picos hipertensivos (hasta 160/100 mmHg).
+3. ✅ Cálculo de **medianas** (robustas ante valores extremos) globales y por período.
+4. ✅ Cálculo de **Carga Hipertensiva** (% de tomas sobre límites clínicos).
+5. ✅ Visualización de doble eje para correlación temporal PA-Glucemia.
+
+## 🛠️ Tecnologías Utilizadas
+- **Python 3** 
+- **Pandas** (manejo y análisis de datos clínicos)
+- **Matplotlib** (visualización médica profesional)
+
+## 📁 Estructura del Proyecto
