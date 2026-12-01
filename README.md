@@ -78,7 +78,8 @@ informes/grafico_MariaGomez_20261201.png
   }
 }
 
-FALTA UNA PLANILLA para llenar por personal no tecnico
+## 📋 Pendiente
+- [ ] Agregar planilla para personal no técnico (`planilla_paciente.csv`)
 
 
 
