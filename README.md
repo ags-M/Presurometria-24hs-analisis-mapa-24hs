@@ -38,7 +38,17 @@ Presurometria-24hs-analisis-mapa-24hs/
 │   └── grafico_JuanPerez_20261201.png
 └── resultado_mapa.png     ← Gráfico clínico general
 ```
+🔄 Paso 3: Cómo usarlo con otro paciente:
 
+Para analizar a otro paciente, solo necesitas:
+
+Editar paciente.json con los nuevos datos clínicos.
+Reemplazar datos_mapa_24hs.csv con las nuevas mediciones.
+Ejecutar: python3 analizar_mapa.py
+
+El script creará automáticamente: ejemplos
+informes/informe_MariaGomez_20261201.txt
+informes/grafico_MariaGomez_20261201.png
 
 
 
