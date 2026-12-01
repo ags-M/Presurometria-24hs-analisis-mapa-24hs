@@ -25,9 +25,10 @@ Identificar patrones de variabilidad de la presión arterial y su correlación t
 - **Python 3** 
 - **Pandas** (manejo y análisis de datos clínicos)
 - **Matplotlib** (visualización médica profesional)
-  
-## 📁 Estructura de Archivos Propuesta:
-...
+
+## 📁 Estructura del Repositorio
+
+```
 Presurometria-24hs-analisis-mapa-24hs/
 ├── paciente.json          ← 🆕 Datos clínicos del paciente (plantilla reutilizable)
 ├── datos_mapa_24hs.csv    ← Solo las mediciones de 24hs
@@ -37,6 +38,7 @@ Presurometria-24hs-analisis-mapa-24hs/
 │   └── grafico_JuanPerez_20261201.png
 └── resultado_mapa.png     ← Gráfico clínico general
 ```
+
 
 
 
