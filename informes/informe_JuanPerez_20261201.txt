@@ -3,33 +3,24 @@
 =================================================================
 Paciente: Juan Perez, 50 años, sexo M
 Fecha estudio: 2026-12-01 | Médico: Dr. García
-Condiciones: DBT tipo 2, Sobrepeso
+Condiciones: DBT tipo 2;Sobrepeso
 Medicación: Sin tratamiento antihipertensivo
-Motivo: Evaluación diagnóstica inicial
-Observaciones: Glucemia en ayunas 130 mg/dL
 -----------------------------------------------------------------
 
 📊 1. RESUMEN DE PRESIONES:
-   24hs: 125/80 mmHg (Mediana)
-   Día:  129/83 mmHg (Media)
-   Noche:109/71 mmHg (Media)
+   24hs: 122/80 mmHg (Mediana)
+   Día:  128/83 mmHg (Media)
+   Noche:102/67 mmHg (Media)
 
 🌙 2. PATRÓN CIRCADIANO (DIPPING):
-   Descenso sistólico nocturno: 15.8%
-   Clasificación: Dipper (Descenso normal)
+   Descenso sistólico nocturno: 20.5%
+   Clasificación: Extreme Dipper (Descenso excesivo)
 
-⚠️ 3. CARGA HIPERTENSIVA (% de tomas por encima del límite):
-   Día (>140/90):    Sistólica 9.4% | Diastólica 12.5%
-   Noche (>120/70):  Sistólica 0.0% | Diastólica 62.5%
-   (Nota clínica: >25% se considera anormal y de mayor riesgo)
+⚠️ 3. CARGA HIPERTENSIVA:
+   Día (>140/90):    Sistólica 3.1% | Diastólica 6.2%
+   Noche (>120/70):  Sistólica 0.0% | Diastólica 18.8%
 
 📈 4. VARIABILIDAD Y RIGIDEZ ARTERIAL:
-   Desvío Estándar Sistólico (24hs): 13.2 mmHg
-   Presión de Pulso (Mediana): 45 mmHg
-
-💡 5. CONCLUSIÓN CLÍNICA SUGERIDA:
-   • Los hallazgos de este MAPA deben ser correlacionados con la clínica del paciente.
-   • Se sugiere derivación al especialista para evaluación integral y posible ajuste terapéutico.
-   • ⚠️ ALERTA: La carga diastólica nocturna está elevada (>25%). Evaluar cronoterapia.
-   • ⚠️ ALERTA: Se registraron picos sistólicos elevados (Máx: 164.8 mmHg).
+   Desvío Estándar Sistólico (24hs): 14.0 mmHg
+   Presión de Pulso (Mediana): 43 mmHg
 =================================================================
