@@ -14,6 +14,35 @@ python3 interfaz_mapa.py          # abre la aplicación
 
 La alternativa por terminal (`python3 analizar_mapa.py`) está documentada más abajo.
 
+## 💼 Caso de portfolio: problema → solución → decisiones
+
+**Problema.** El análisis del MAPA 24hs dependía de editar CSV y JSON a mano y de ejecutar
+scripts desde la terminal. Eso dejaba tres riesgos concretos: mezclar los datos de un
+paciente con los de otro, emitir informes con valores incompletos (`nan`) y sobrescribir
+el gráfico anterior al repetir un estudio.
+
+**Solución.** Una aplicación de escritorio con un asistente de 5 pasos que cualquier
+persona del equipo puede usar: carga las mediciones desde el CSV del monitor o las ingresa en una tabla,
+valida los datos antes de calcular y guarda informe, gráfico y copias de lo cargado en
+`informes/`. La misma lógica se expone por terminal para integrarla con otros scripts.
+
+**Decisiones técnicas.**
+
+| Decisión | Por qué |
+| --- | --- |
+| Núcleo único (`analisis_mapa.py`) usado por la GUI y la CLI | Un solo cálculo: el informe de pantalla y el de terminal no pueden divergir. |
+| Validación antes de analizar (≥ 24 tomas, día y noche, rangos) | Evita informes clínicos inválidos en lugar de detectarlos después. |
+| CSV del estudio prevalece sobre `paciente.json` | El JSON es plantilla; no debe pisar los datos reales cargados. |
+| Nombres normalizados y sufijo `_2`, `_3`… | Acentos y espacios no rompen archivos; un repetido no borra el estudio anterior. |
+| Resultados generados fuera de git | El historial del repo queda limpio; cada estudio vive en la carpeta local. |
+| 11 tests automáticos | Las reglas clínicas quedan verificadas, no solo escritas en el README. |
+
+![Paso 5 del asistente: gráfico de matplotlib e informe clínico](docs/captura_resultados.png)
+
+*Paso 5 del asistente: el gráfico generado con matplotlib y el informe clínico, en la misma pantalla.*
+El recorrido completo para el operador está en el [manual de usuario](docs/MANUAL_USUARIO.md)
+([versión PDF](docs/MANUAL_USUARIO.pdf)).
+
 ## 📋 Contexto Clínico
 Paciente de 50 años con **DBT tipo 2 sin tratamiento**. Se realiza Monitoreo Ambulatorio de Presión Arterial (MAPA) por telemetría.
 
@@ -54,6 +83,7 @@ Presurometria-24hs-analisis-mapa-24hs/
 ├── informes/              ← Resultados (generados, ignorados por git)
 ├── resultado_mapa.png     ← Gráfico general (generado, ignorado por git)
 ├── tests/                 ← Pruebas automáticas del núcleo
+├── docs/                  ← Captura del paso 5 y manual de usuario
 ├── requirements.txt
 └── README.md
 ```
