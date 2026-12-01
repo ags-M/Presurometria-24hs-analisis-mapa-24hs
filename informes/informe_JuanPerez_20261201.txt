@@ -3,7 +3,7 @@
 =================================================================
 Paciente: Juan Perez, 50 años, sexo M
 Fecha estudio: 2026-12-01 | Médico: Dr. García
-Condiciones: DBT tipo 2;Sobrepeso
+Condiciones: DBT tipo 2; Sobrepeso
 Medicación: Sin tratamiento antihipertensivo
 -----------------------------------------------------------------
 

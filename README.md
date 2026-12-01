@@ -14,9 +14,9 @@ Identificar patrones de variabilidad de la presión arterial y su correlación t
   - Noche (22:00-05:30)
 - **Eventos clínicos:** Automedición de glucemia a las 06:00 y 18:00 hs.
 
-## 🔬 Hallazgos del Script
-1. ✅ Simulación fisiológica realista (pico matutino y descenso nocturno/dipping).
-2. ✅ Identificación automática de picos hipertensivos (hasta 160/100 mmHg).
+## 🔬 Hallazgos del análisis
+1. ✅ Carga de mediciones reales o ingresadas manualmente, con detección de día y noche (dipping).
+2. ✅ Identificación automática de picos hipertensivos.
 3. ✅ Cálculo de **medianas** (robustas ante valores extremos) globales y por período.
 4. ✅ Cálculo de **Carga Hipertensiva** (% de tomas sobre límites clínicos).
 5. ✅ Visualización de doble eje para correlación temporal PA-Glucemia.
@@ -30,25 +30,86 @@ Identificar patrones de variabilidad de la presión arterial y su correlación t
 
 ```
 Presurometria-24hs-analisis-mapa-24hs/
-├── paciente.json          ← 🆕 Datos clínicos del paciente (plantilla reutilizable)
-├── datos_mapa_24hs.csv    ← Solo las mediciones de 24hs
-├── analizar_mapa.py       ← Script universal de análisis clínico
-├── informes/              ← 🆕 Carpeta para guardar resultados
-│   ├── informe_JuanPerez_20261201.txt
-│   └── grafico_JuanPerez_20261201.png
-└── resultado_mapa.png     ← Gráfico clínico general
+├── interfaz_mapa.py       ← 🖥️ Aplicación gráfica (la usa el personal)
+├── analizar_mapa.py       ← ⌨️ Script de consola (lee el CSV y da el informe)
+├── analisis_mapa.py       ← Núcleo compartido por ambas formas de uso
+├── generar_datos_mapa.py  ← Genera datos_mapa_24hs.csv de ejemplo
+├── datos_mapa_24hs.csv    ← Mediciones de ejemplo (48 tomas)
+├── planilla_paciente.csv  ← Ejemplo con datos del paciente + mediciones
+├── paciente.json          ← Plantilla de datos clínicos
+├── informes/              ← Informes y gráficos guardados por estudio
+├── resultado_mapa.png     ← Gráfico general (último análisis)
+├── requirements.txt
+└── README.md
 ```
-🔄 Paso 3: Cómo usarlo con otro paciente:
 
-Para analizar a otro paciente, solo necesitas:
+Flujo: **CSV + paciente.json → `analisis_mapa.py` → informe y gráfico**, invocado desde
+`interfaz_mapa.py` (botón *Guardar estudio*) o desde `analizar_mapa.py` (terminal).
 
-Editar paciente.json con los nuevos datos clínicos.
-Reemplazar datos_mapa_24hs.csv con las nuevas mediciones.
-Ejecutar: python3 analizar_mapa.py
+## 🖥️ Interfaz gráfica (para personal no técnico)
 
-El script creará automáticamente: ejemplos
-informes/informe_MariaGomez_20261201.txt
-informes/grafico_MariaGomez_20261201.png
+Desde la raíz del proyecto:
+
+```bash
+python3 interfaz_mapa.py
+```
+
+La pantalla de inicio muestra un único botón grande: **➕ NUEVO ESTUDIO**, y la lista de estudios guardados.
+
+El asistente guía al operador en 5 pasos:
+
+1. **Datos del paciente**: nombre, apellido, edad, sexo, fecha del estudio y médico solicitante (los mismos campos de `paciente.json`).
+2. **Información clínica**: condiciones (casillas para las más comunes + campo libre), medicación, motivo y observaciones.
+3. **Configuración**: intervalo de medición y horarios de sueño.
+4. **Mediciones**: cargar el CSV del monitor o la `planilla_paciente.csv`, o ingresar cada toma manualmente en una tabla.
+5. **Resultados**: gráfico generado con **matplotlib** (con zoom y barras de herramientas), informe clínico y resumen; desde ahí se guarda el estudio.
+
+Al guardar se crean en `informes/`:
+
+- `informe_<Paciente>_<Fecha>.txt` y `grafico_<Paciente>_<Fecha>.png` (como antes),
+- `paciente_<Paciente>_<Fecha>.json` y `mediciones_<Paciente>_<Fecha>.csv` (copia de lo cargado en el formulario).
+
+La lógica clínica está en `analisis_mapa.py`; tanto la interfaz como el script de consola la usan, así que los resultados son idénticos.
+
+**¿Qué archivo se ejecuta?**
+
+| Archivo | Para qué sirve |
+| --- | --- |
+| `interfaz_mapa.py` | 💻 El que usa el personal: abra esta interfaz. |
+| `analizar_mapa.py` | ⌨️ Análisis por terminal a partir de un CSV. |
+| `analisis_mapa.py` | Núcleo del análisis: **no se ejecuta**, lo usan los dos anteriores. |
+| `generar_datos_mapa.py` | Crea el CSV de ejemplo `datos_mapa_24hs.csv`. |
+
+**¿Dónde está el gráfico?**
+
+- En pantalla: paso 5 **Resultados** del asistente (con zoom y herramientas de matplotlib).
+- Guardado: `informes/grafico_<Paciente>_<Fecha>.png` para cada estudio.
+- General: `resultado_mapa.png` en la raíz se actualiza con el último análisis.
+- Se puede volver a abrir desde la pantalla de inicio con **Ver estudio (informe y gráfico)**.
+
+## ⌨️ Análisis por terminal
+
+```bash
+python3 analizar_mapa.py                        # usa datos_mapa_24hs.csv (o planilla_paciente.csv)
+python3 analizar_mapa.py planilla_paciente.csv  # elige otro CSV
+python3 analizar_mapa.py --solo-imprimir        # imprime el informe sin guardar
+```
+
+Imprime el informe en pantalla y guarda el informe y el gráfico en `informes/`, además de actualizar `resultado_mapa.png`. Los datos del paciente se toman de `paciente.json` (o del propio CSV si es una planilla).
+
+> En Linux, si falta Tkinter, instalar el paquete del sistema `python3-tk`.
+
+🔄 Cómo cargar un estudio nuevo:
+
+1. Abrir la interfaz: `python3 interfaz_mapa.py`.
+2. Presionar **NUEVO ESTUDIO**.
+3. Completar los datos en el asistente y cargar el CSV de mediciones (o ingresarlas a mano).
+4. Revisar el gráfico y el informe.
+5. Presionar **Guardar estudio**.
+
+Los archivos se crean automáticamente en `informes/`, por ejemplo:
+`informe_MariaGomez_20261201.txt`, `grafico_MariaGomez_20261201.png`,
+`paciente_MariaGomez_20261201.json` y `mediciones_MariaGomez_20261201.csv`.
 
 📋 **Paso: Crear paciente.json (plantilla)**
 
