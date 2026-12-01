@@ -61,7 +61,10 @@ informes/grafico_MariaGomez_20261201.png
     "medico_solicitante": "Dr. García"
   },
   "clinica": {
-    "condiciones": ["DBT tipo 2", "Sobrepeso"],
+    "condiciones": [
+      "DBT tipo 2",
+      "Sobrepeso"
+    ],
     "medicacion_actual": "Sin tratamiento antihipertensivo",
     "motivo_estudio": "Evaluación diagnóstica inicial",
     "observaciones": "Glucemia en ayunas 130 mg/dL"
