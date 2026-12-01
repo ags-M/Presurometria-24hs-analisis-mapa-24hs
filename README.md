@@ -26,4 +26,8 @@ Identificar patrones de variabilidad de la presión arterial y su correlación t
 - **Pandas** (manejo y análisis de datos clínicos)
 - **Matplotlib** (visualización médica profesional)
 
-## 📁 Estructura del Proyecto
+
+
+
+
+
