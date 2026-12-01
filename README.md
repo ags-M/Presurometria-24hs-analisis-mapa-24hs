@@ -50,6 +50,29 @@ El script creará automáticamente: ejemplos
 informes/informe_MariaGomez_20261201.txt
 informes/grafico_MariaGomez_20261201.png
 
+📋 Paso: Crear paciente.json (plantilla)
+{
+  "paciente": {
+    "nombre": "Juan",
+    "apellido": "Perez",
+    "edad": 50,
+    "sexo": "M",
+    "fecha_estudio": "2026-12-01",
+    "medico_solicitante": "Dr. García"
+  },
+  "clinica": {
+    "condiciones": ["DBT tipo 2", "Sobrepeso"],
+    "medicacion_actual": "Sin tratamiento antihipertensivo",
+    "motivo_estudio": "Evaluación diagnóstica inicial",
+    "observaciones": "Glucemia en ayunas 130 mg/dL"
+  },
+  "configuracion": {
+    "intervalo_medicion_min": 30,
+    "hora_inicio_sueno": "22:00",
+    "hora_fin_sueno": "06:00"
+  }
+}
+
 
 
 
