@@ -79,7 +79,8 @@ informes/grafico_MariaGomez_20261201.png
 }
 
 ## 📋 Pendiente
-- [ ] Falta planilla para personal no técnico (`planilla_paciente.csv`)
+- [ ] Planilla para personal no técnico para nuevos pacientes ver(`planilla_paciente.csv`)
+
 
 
 
