@@ -1,5 +1,19 @@
 # 🩺 Análisis de MAPA 24hs y Correlación con Glucemia
 
+> 💻 **Este proyecto incluye una interfaz gráfica** para que el personal cargue los
+> estudios de presurometría sin usar comandos: presione **NUEVO ESTUDIO**, complete
+> los formularios con los datos del paciente y obtenga el informe y el gráfico con
+> un clic. Ver la sección **🖥️ Interfaz gráfica** más abajo.
+
+## 🚀 Uso rápido
+
+```bash
+pip install -r requirements.txt   # una sola vez
+python3 interfaz_mapa.py          # abre la aplicación
+```
+
+La alternativa por terminal (`python3 analizar_mapa.py`) está documentada más abajo.
+
 ## 📋 Contexto Clínico
 Paciente de 50 años con **DBT tipo 2 sin tratamiento**. Se realiza Monitoreo Ambulatorio de Presión Arterial (MAPA) por telemetría.
 
@@ -88,6 +102,8 @@ La lógica clínica está en `analisis_mapa.py`; tanto la interfaz como el scrip
 - Se puede volver a abrir desde la pantalla de inicio con **Ver estudio (informe y gráfico)**.
 
 ## ⌨️ Análisis por terminal
+
+> Para el uso diario se recomienda la **interfaz gráfica**. Esta opción es para ejecutar el análisis desde una terminal o integrarlo con otros scripts.
 
 ```bash
 python3 analizar_mapa.py                        # usa datos_mapa_24hs.csv (o planilla_paciente.csv)
