@@ -78,8 +78,7 @@ informes/grafico_MariaGomez_20261201.png
   }
 }
 
-## 📋 Pendiente
-- [ ] Planilla para personal no técnico para nuevos pacientes ver(`planilla_paciente.csv`)
+
 
 
 
