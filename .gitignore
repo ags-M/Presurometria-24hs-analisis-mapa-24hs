@@ -16,3 +16,11 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Resultados generados por la aplicación (no versionar)
+resultado_mapa.png
+informes/informe_*.txt
+informes/grafico_*.png
+informes/paciente_*.json
+informes/mediciones_*.csv
+!informes/.gitkeep

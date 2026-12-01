@@ -38,6 +38,7 @@ from analisis_mapa import (
     leer_mediciones_csv,
     leer_planilla,
     datos_a_form,
+    validar_mediciones,
 )
 
 RUTA_PLANTILLA_JSON = os.path.join(RAIZ_PROYECTO, "paciente.json")
@@ -758,14 +759,14 @@ class AppMapa(tk.Tk):
                 "Sin mediciones", "Cargue el archivo de mediciones o agregue las tomas manualmente."
             )
             return False
-        for columna in ("Hora", "Sistolica", "Diastolica"):
-            if columna not in self.mediciones_df.columns:
-                messagebox.showwarning("Datos incompletos", f"Falta la columna {columna}.")
-                return False
-        if self.mediciones_df["Sistolica"].isna().any() or \
-                self.mediciones_df["Diastolica"].isna().any():
+        errores = validar_mediciones(
+            self.mediciones_df,
+            self.vars["hora_inicio_sueno"].get().strip() or "22:00",
+            self.vars["hora_fin_sueno"].get().strip() or "06:00",
+        )
+        if errores:
             messagebox.showwarning(
-                "Datos incompletos", "Hay filas sin presión sistólica o diastólica."
+                "Revise las mediciones", "• " + "\n• ".join(errores)
             )
             return False
         return True
@@ -823,7 +824,9 @@ class AppMapa(tk.Tk):
             resultado = analizar(
                 self.mediciones_df, a_datos_analisis(form), guardar=True
             )
-            copias = guardar_snapshot(form, self.mediciones_df)
+            copias = guardar_snapshot(
+                form, self.mediciones_df, sufijo=resultado["sufijo"]
+            )
         except Exception as error:
             messagebox.showerror("No se pudo guardar el estudio", str(error))
             return

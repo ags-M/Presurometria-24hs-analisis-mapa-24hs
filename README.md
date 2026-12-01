@@ -31,7 +31,7 @@ Identificar patrones de variabilidad de la presión arterial y su correlación t
 ## 🔬 Hallazgos del análisis
 1. ✅ Carga de mediciones reales o ingresadas manualmente, con detección de día y noche (dipping).
 2. ✅ Identificación automática de picos hipertensivos.
-3. ✅ Cálculo de **medianas** (robustas ante valores extremos) globales y por período.
+3. ✅ Cálculo de **medianas** globales (24 hs) y **medias** por período (día/noche), según se indica en el informe.
 4. ✅ Cálculo de **Carga Hipertensiva** (% de tomas sobre límites clínicos).
 5. ✅ Visualización de doble eje para correlación temporal PA-Glucemia.
 
@@ -51,14 +51,18 @@ Presurometria-24hs-analisis-mapa-24hs/
 ├── datos_mapa_24hs.csv    ← Mediciones de ejemplo (48 tomas)
 ├── planilla_paciente.csv  ← Ejemplo con datos del paciente + mediciones
 ├── paciente.json          ← Plantilla de datos clínicos
-├── informes/              ← Informes y gráficos guardados por estudio
-├── resultado_mapa.png     ← Gráfico general (último análisis)
+├── informes/              ← Resultados (generados, ignorados por git)
+├── resultado_mapa.png     ← Gráfico general (generado, ignorado por git)
+├── tests/                 ← Pruebas automáticas del núcleo
 ├── requirements.txt
 └── README.md
 ```
 
 Flujo: **CSV + paciente.json → `analisis_mapa.py` → informe y gráfico**, invocado desde
 `interfaz_mapa.py` (botón *Guardar estudio*) o desde `analizar_mapa.py` (terminal).
+
+Los archivos generados (`informes/*` y `resultado_mapa.png`) **no se versionan**: se crean
+localmente en cada estudio y `.gitignore` los excluye del repositorio.
 
 ## 🖥️ Interfaz gráfica (para personal no técnico)
 
@@ -111,9 +115,25 @@ python3 analizar_mapa.py planilla_paciente.csv  # elige otro CSV
 python3 analizar_mapa.py --solo-imprimir        # imprime el informe sin guardar
 ```
 
-Imprime el informe en pantalla y guarda el informe y el gráfico en `informes/`, además de actualizar `resultado_mapa.png`. Los datos del paciente se toman de `paciente.json` (o del propio CSV si es una planilla).
+Imprime el informe en pantalla y guarda el informe y el gráfico en `informes/`, además de actualizar `resultado_mapa.png`. Si el CSV es una planilla con datos del paciente, **esos datos prevalecen**; `paciente.json` solo completa los campos que falten.
 
 > En Linux, si falta Tkinter, instalar el paquete del sistema `python3-tk`.
+
+## ✅ Validación de datos y pruebas
+
+Antes de emitir un informe se verifican las mediciones (tanto en la interfaz como por terminal):
+
+- Mínimo **24 tomas** (un MAPA de 24 hs).
+- Horas en formato `HH:MM` y presencia de mediciones **diurnas y nocturnas**.
+- Rangos: sistólica 60-250 mmHg, diastólica 30-150 mmHg, glucemia 20-600 mg/dL.
+
+Si algo falla, se muestra el detalle y no se guarda un informe con valores `nan`.
+
+Para correr las pruebas automáticas:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
 
 🔄 Cómo cargar un estudio nuevo:
 
@@ -124,8 +144,11 @@ Imprime el informe en pantalla y guarda el informe y el gráfico en `informes/`,
 5. Presionar **Guardar estudio**.
 
 Los archivos se crean automáticamente en `informes/`, por ejemplo:
-`informe_MariaGomez_20261201.txt`, `grafico_MariaGomez_20261201.png`,
-`paciente_MariaGomez_20261201.json` y `mediciones_MariaGomez_20261201.csv`.
+`informe_Maria_Gomez_20261201.txt`, `grafico_Maria_Gomez_20261201.png`,
+`paciente_Maria_Gomez_20261201.json` y `mediciones_Maria_Gomez_20261201.csv`.
+
+Si ya existe un estudio con el mismo paciente y fecha, se agrega un sufijo (`_2`, `_3`, …)
+para no sobrescribirlo.
 
 📋 **Paso automatico: Crear paciente.json (plantilla)**
 

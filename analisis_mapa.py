@@ -7,12 +7,22 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import unicodedata
 
 import pandas as pd
 from matplotlib.figure import Figure
 
 RAIZ_PROYECTO = os.path.dirname(os.path.abspath(__file__))
 CARPETA_INFORMES = os.path.join(RAIZ_PROYECTO, "informes")
+
+# Umbrales de calidad de datos exigidos antes de emitir un informe
+MIN_MEDICIONES = 24
+RANGOS = {
+    "Sistolica": (60, 250),
+    "Diastolica": (30, 150),
+    "Glucemia": (20, 600),
+}
 
 CAMPOS_PACIENTE = [
     "Nombre",
@@ -114,12 +124,20 @@ def normalizar_mediciones(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def aplicar_json(datos: dict, ruta_json: str) -> dict:
-    """Superpone los datos de ``paciente.json`` sobre un dict de paciente."""
+def aplicar_json(datos: dict, ruta_json: str, solo_completar: bool = False) -> dict:
+    """Superpone los datos de ``paciente.json`` sobre un dict de paciente.
+
+    Con ``solo_completar=True`` no pisa datos que ya trae la planilla CSV.
+    """
     with open(ruta_json, "r", encoding="utf-8") as archivo:
         contenido = json.load(archivo)
 
     resultado = dict(datos)
+
+    def asignar(clave: str, valor) -> None:
+        if not (solo_completar and _texto(resultado.get(clave))):
+            resultado[clave] = valor
+
     paciente = contenido.get("paciente", {})
     clinica = contenido.get("clinica", {})
     configuracion = contenido.get("configuracion", {})
@@ -134,23 +152,24 @@ def aplicar_json(datos: dict, ruta_json: str) -> dict:
     }
     for clave_json, clave in mapeo.items():
         if clave_json in paciente:
-            resultado[clave] = _texto(paciente[clave_json])
+            asignar(clave, _texto(paciente[clave_json]))
 
     if "condiciones" in clinica:
         condiciones = clinica["condiciones"]
-        resultado["Condiciones"] = (
+        asignar(
+            "Condiciones",
             "; ".join(str(c) for c in condiciones)
             if isinstance(condiciones, list)
-            else _texto(condiciones)
+            else _texto(condiciones),
         )
     if "medicacion_actual" in clinica:
-        resultado["Medicacion"] = _texto(clinica["medicacion_actual"])
+        asignar("Medicacion", _texto(clinica["medicacion_actual"]))
     if "medicacion" in clinica:
-        resultado["Medicacion"] = _texto(clinica["medicacion"])
+        asignar("Medicacion", _texto(clinica["medicacion"]))
     if "hora_inicio_sueno" in configuracion:
-        resultado["Hora inicio sueño"] = _texto(configuracion["hora_inicio_sueno"])
+        asignar("Hora inicio sueño", _texto(configuracion["hora_inicio_sueno"]))
     if "hora_fin_sueno" in configuracion:
-        resultado["Hora fin sueño"] = _texto(configuracion["hora_fin_sueno"])
+        asignar("Hora fin sueño", _texto(configuracion["hora_fin_sueno"]))
     return resultado
 
 
@@ -239,18 +258,54 @@ def leer_json_form(ruta: str) -> dict:
     return datos_a_form(contenido)
 
 
+def _slug(texto: str) -> str:
+    """Normaliza acentos y caracteres especiales para nombres de archivo."""
+    ascii_texto = unicodedata.normalize("NFKD", _texto(texto))
+    ascii_texto = ascii_texto.encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^A-Za-z0-9]+", "_", ascii_texto).strip("_")
+
+
 def nombre_archivo_estudio(datos: dict) -> tuple[str, str]:
-    """Devuelve (nombre sin espacios, fecha sin guiones) para los archivos."""
-    nombre = f"{_texto(datos.get('Nombre'))} {_texto(datos.get('Apellido'))}".strip()
-    fecha = _texto(datos.get("Fecha estudio")).replace("-", "")
-    return nombre.replace(" ", ""), fecha
+    """Devuelve (nombre normalizado, fecha sin separadores) para los archivos."""
+    nombre = _slug(f"{_texto(datos.get('Nombre'))} {_texto(datos.get('Apellido'))}")
+    fecha = re.sub(r"[^0-9]", "", _texto(datos.get("Fecha estudio")))
+    return nombre, fecha
 
 
-def guardar_snapshot(form: dict, df: pd.DataFrame, carpeta: str = CARPETA_INFORMES) -> dict:
+def sufijo_unico(carpeta: str, nombre: str, fecha: str) -> str:
+    """Evita sobrescribir estudios existentes agregando _2, _3, etc."""
+    base = f"{nombre}_{fecha}".strip("_") or "estudio"
+    candidato = base
+    indice = 2
+    extensiones = (
+        ("informe", "txt"), ("grafico", "png"),
+        ("paciente", "json"), ("mediciones", "csv"),
+    )
+    while any(
+        os.path.exists(os.path.join(carpeta, f"{prefijo}_{candidato}.{extension}"))
+        for prefijo, extension in extensiones
+    ):
+        candidato = f"{base}_{indice}"
+        indice += 1
+    return candidato
+
+
+def guardar_snapshot(
+    form: dict,
+    df: pd.DataFrame,
+    carpeta: str = CARPETA_INFORMES,
+    sufijo: str | None = None,
+) -> dict:
     """Guarda una copia del formulario y de las mediciones junto al estudio."""
     os.makedirs(carpeta, exist_ok=True)
     nombre, fecha = nombre_archivo_estudio(a_datos_analisis(form))
-    sufijo = f"{nombre}_{fecha}" if nombre or fecha else "estudio"
+    sufijo = sufijo or sufijo_unico(carpeta, nombre, fecha)
+
+    texto_edad = _texto(form.get("edad"))
+    try:
+        edad = int(texto_edad)
+    except ValueError:
+        edad = texto_edad
 
     condiciones = [
         parte.strip()
@@ -266,7 +321,7 @@ def guardar_snapshot(form: dict, df: pd.DataFrame, carpeta: str = CARPETA_INFORM
         "paciente": {
             "nombre": _texto(form.get("nombre")),
             "apellido": _texto(form.get("apellido")),
-            "edad": _texto(form.get("edad")),
+            "edad": edad,
             "sexo": _texto(form.get("sexo")),
             "fecha_estudio": _texto(form.get("fecha_estudio")),
             "medico_solicitante": _texto(form.get("medico_solicitante")),
@@ -289,7 +344,58 @@ def guardar_snapshot(form: dict, df: pd.DataFrame, carpeta: str = CARPETA_INFORM
     with open(ruta_json, "w", encoding="utf-8") as archivo:
         json.dump(instantanea, archivo, ensure_ascii=False, indent=2)
     df.to_csv(ruta_csv, index=False)
-    return {"ruta_json": ruta_json, "ruta_csv": ruta_csv}
+    return {"ruta_json": ruta_json, "ruta_csv": ruta_csv, "sufijo": sufijo}
+
+
+def validar_mediciones(
+    df: pd.DataFrame,
+    inicio_sueno: str = "22:00",
+    fin_sueno: str = "06:00",
+    minimo: int = MIN_MEDICIONES,
+) -> list[str]:
+    """Devuelve los problemas que impedirían emitir un informe confiable."""
+    errores: list[str] = []
+    if df is None or df.empty:
+        return ["No hay mediciones cargadas."]
+    if len(df) < minimo:
+        errores.append(
+            f"Solo hay {len(df)} mediciones; se requieren al menos {minimo} para un MAPA 24hs."
+        )
+
+    horas = (
+        pd.to_datetime(df["Hora"], format="%H:%M", errors="coerce")
+        if "Hora" in df.columns
+        else pd.Series(pd.NaT, index=df.index)
+    )
+    if horas.isna().any():
+        errores.append("Hay horas con formato inválido (use HH:MM, por ejemplo 06:30).")
+
+    for columna, (limite_inferior, limite_superior) in RANGOS.items():
+        if columna not in df.columns:
+            errores.append(f"Falta la columna '{columna}'.")
+            continue
+        valores = pd.to_numeric(df[columna], errors="coerce")
+        if columna != "Glucemia" and valores.isna().any():
+            errores.append(f"Faltan valores de {columna.lower()} en alguna medición.")
+        fuera_de_rango = valores.dropna()
+        fuera_de_rango = fuera_de_rango[
+            (fuera_de_rango < limite_inferior) | (fuera_de_rango > limite_superior)
+        ]
+        if not fuera_de_rango.empty:
+            errores.append(
+                f"Valores fuera de rango en {columna.lower()} "
+                f"({limite_inferior}-{limite_superior})."
+            )
+
+    if not horas.isna().all():
+        h_ini = pd.to_datetime(inicio_sueno, format="%H:%M").time()
+        h_fin = pd.to_datetime(fin_sueno, format="%H:%M").time()
+        es_noche = horas.dt.time.apply(lambda t: (t >= h_ini) or (t < h_fin))
+        if not es_noche.any():
+            errores.append("No hay mediciones nocturnas: no se puede calcular el dipping.")
+        if es_noche.all():
+            errores.append("No hay mediciones diurnas: no se puede calcular el dipping.")
+    return errores
 
 
 def calcular_metricas(df: pd.DataFrame, inicio_sueno: str, fin_sueno: str) -> dict:
@@ -310,14 +416,16 @@ def calcular_metricas(df: pd.DataFrame, inicio_sueno: str, fin_sueno: str) -> di
     media_dia_noche = noche["Diastolica"].mean()
 
     dip_sys = ((media_sys_dia - media_sys_noche) / media_sys_dia) * 100
-    if 10 <= dip_sys <= 20:
-        patron = "Dipper (Descenso normal)"
+    if pd.isna(dip_sys):
+        patron = "Sin datos suficientes"
+    elif dip_sys < 0:
+        patron = "Riser (Ascenso nocturno - Riesgo CV muy alto)"
     elif dip_sys < 10:
         patron = "Non-Dipper (Descenso insuficiente - Riesgo CV aumentado)"
-    elif dip_sys > 20:
-        patron = "Extreme Dipper (Descenso excesivo)"
+    elif dip_sys <= 20:
+        patron = "Dipper (Descenso normal)"
     else:
-        patron = "Riser (Ascenso nocturno - Riesgo CV muy alto)"
+        patron = "Extreme Dipper (Descenso excesivo)"
 
     metricas = {
         "mediana_sys_24h": mediana_sys_24h,
@@ -361,7 +469,7 @@ def generar_informe(datos: dict, metricas: dict) -> str:
         lineas.append(f"Observaciones: {_texto(datos.get('Observaciones'))}")
     lineas += [
         "-" * 65,
-        "\n📊 1. RESUMEN DE PRESIONES:",
+        "\n📊 1. RESUMEN DE PRESIONES (24hs: mediana | Día/Noche: media):",
         f"   24hs: {m['mediana_sys_24h']:.0f}/{m['mediana_dia_24h']:.0f} mmHg (Mediana)",
         f"   Día:  {m['media_sys_dia']:.0f}/{m['media_dia_dia']:.0f} mmHg (Media)",
         f"   Noche:{m['media_sys_noche']:.0f}/{m['media_dia_noche']:.0f} mmHg (Media)",
@@ -444,11 +552,13 @@ def analizar(
     guardar: bool = True,
 ) -> dict:
     """Ejecuta el análisis completo y, si se pide, guarda informe y gráfico."""
-    metricas = calcular_metricas(
-        df,
-        _texto(datos.get("Hora inicio sueño"), "22:00"),
-        _texto(datos.get("Hora fin sueño"), "06:00"),
-    )
+    inicio_sueno = _texto(datos.get("Hora inicio sueño"), "22:00")
+    fin_sueno = _texto(datos.get("Hora fin sueño"), "06:00")
+    errores = validar_mediciones(df, inicio_sueno, fin_sueno)
+    if errores:
+        raise ValueError("Datos de mediciones inválidos: " + "; ".join(errores))
+
+    metricas = calcular_metricas(df, inicio_sueno, fin_sueno)
     informe = generar_informe(datos, metricas)
     figura = generar_grafico(df, datos, metricas)
 
@@ -458,13 +568,10 @@ def analizar(
 
     os.makedirs(carpeta_informes, exist_ok=True)
     nombre_archivo, fecha_archivo = nombre_archivo_estudio(datos)
+    sufijo = sufijo_unico(carpeta_informes, nombre_archivo, fecha_archivo)
 
-    ruta_informe = os.path.join(
-        carpeta_informes, f"informe_{nombre_archivo}_{fecha_archivo}.txt"
-    )
-    ruta_grafico = os.path.join(
-        carpeta_informes, f"grafico_{nombre_archivo}_{fecha_archivo}.png"
-    )
+    ruta_informe = os.path.join(carpeta_informes, f"informe_{sufijo}.txt")
+    ruta_grafico = os.path.join(carpeta_informes, f"grafico_{sufijo}.png")
     with open(ruta_informe, "w", encoding="utf-8") as archivo:
         archivo.write(informe)
     figura.savefig(ruta_grafico, dpi=300, bbox_inches="tight")
@@ -477,5 +584,6 @@ def analizar(
         "ruta_informe": ruta_informe,
         "ruta_grafico": ruta_grafico,
         "ruta_grafico_general": ruta_grafico_general,
+        "sufijo": sufijo,
     })
     return resultado

@@ -63,7 +63,9 @@ def main(argv: list[str] | None = None) -> None:
         datos.update(datos_csv)
     if os.path.exists(args.ruta_json):
         try:
-            datos = aplicar_json(datos, args.ruta_json)
+            datos = aplicar_json(
+                datos, args.ruta_json, solo_completar=bool(datos_csv)
+            )
         except Exception as error:
             parser.error(f"No se pudo leer el JSON del paciente: {error}")
 
