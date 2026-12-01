@@ -27,7 +27,3 @@ Identificar patrones de variabilidad de la presión arterial y su correlación t
 - **Matplotlib** (visualización médica profesional)
 
 
-
-
-
-
