@@ -1,3 +1,4 @@
+
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
@@ -30,7 +31,7 @@ elif dip_sys > 20:
 else:
     patron = "Riser (Ascenso nocturno - Riesgo CV muy alto)"
 
-# 5. Carga Hipertensiva (Corregida: calculada sobre el total del período, no el global)
+# 5. Carga Hipertensiva (Corregida: calculada sobre el total del período)
 carga_sys_dia = (dia['Sistolica'] > 140).mean() * 100
 carga_dia_dia = (dia['Diastolica'] > 90).mean() * 100
 carga_sys_noche = (noche['Sistolica'] > 120).mean() * 100
@@ -41,9 +42,9 @@ sd_sys_24h = df['Sistolica'].std()
 presion_pulso = mediana_sys_24h - mediana_dia_24h
 
 # 7. 🩺 INFORME CLÍNICO AUTOMÁTICO (Valor real agregado)
-print("="*60)
+print("=" * 65)
 print("🩺 INFORME CLÍNICO DE MAPA 24hs")
-print("="*60)
+print("=" * 65)
 print("Paciente: 50 años, DBT tipo 2 sin tratamiento")
 print(f"\n📊 1. RESUMEN DE PRESIONES:")
 print(f"   24hs: {mediana_sys_24h:.0f}/{mediana_dia_24h:.0f} mmHg (Mediana)")
@@ -64,17 +65,19 @@ print(f"   Desvío Estándar Sistólico (24hs): {sd_sys_24h:.1f} mmHg")
 print(f"   Presión de Pulso (Mediana): {presion_pulso:.0f} mmHg")
 
 print(f"\n💡 5. CONCLUSIÓN CLÍNICA SUGERIDA:")
-if "Non-Dipper" in patron or "Riser" in patron:
-    print("   • Se detecta patrón de riesgo cardiovascular (falta de descenso nocturno).")
-    print("   • En DBT2, esto sugiere evaluar nefropatía o apnea del sueño.")
-    print("   • Considerar cronoterapia (ajuste de medicación a la noche).")
-if carga_sys_dia > 25 or carga_sys_noche > 25:
-    print("   • La carga hipertensiva está elevada, indicando necesidad de ajuste terapéutico.")
-if presion_pulso > 60:
-    print("   • Presión de pulso elevada, sugestiva de rigidez arterial.")
-print("="*60)
+print("   • Los hallazgos de este MAPA deben ser correlacionados con la clínica del paciente.")
+print("   • Se sugiere derivación al especialista para evaluación integral y posible ajuste terapéutico.")
 
-# 8. Visualización profesional (Manteniendo tus mejoras de medianas visuales)
+# Alertas específicas basadas en los datos
+if carga_dia_noche > 25:
+    print("   • ⚠️ ALERTA: La carga diastólica nocturna está elevada (>25%). Evaluar cronoterapia.")
+if df['Sistolica'].max() > 150:
+    print(f"   • ⚠️ ALERTA: Se registraron picos sistólicos elevados (Máx: {df['Sistolica'].max():.1f} mmHg).")
+if presion_pulso > 60:
+    print("   • ⚠️ ALERTA: Presión de pulso elevada, sugestiva de rigidez arterial.")
+print("=" * 65)
+
+# 8. Visualización profesional
 fig, ax1 = plt.subplots(figsize=(15, 6))
 
 ax1.plot(df.index, df['Sistolica'], label='Sistólica', color='#d62728', marker='.', linewidth=1.5, markersize=6)
@@ -84,7 +87,7 @@ ax1.axhline(120, color='#d62728', linestyle='--', alpha=0.4)
 ax1.axhline(80, color='#1f77b4', linestyle='--', alpha=0.4)
 
 # Cajas de texto clínicos en el gráfico
-info_text = f"Patrón: {patron.split('(')[0]}\nCarga Diurna: {carga_sys_dia:.0f}%"
+info_text = f"Patrón: {patron.split('(')[0]}\nCarga Diastólica Nocturna: {carga_dia_noche:.0f}%"
 plt.figtext(0.02, 0.02, info_text, fontsize=10, weight='bold',
             bbox=dict(facecolor='white', alpha=0.9, edgecolor='red', boxstyle='round,pad=0.5'))
 
